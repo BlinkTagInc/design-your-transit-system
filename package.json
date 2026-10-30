@@ -15,9 +15,9 @@
     "clsx": "^2.1.1",
     "color": "^5.0.3",
     "csv-stringify": "^6.9.0",
-    "mongoose": "^9.11.2",
-    "next": "16.4.1",
-    "nextjs-basic-auth-middleware": "^3.1.1",
+    "mongoose": "^9.11.4",
+    "next": "16.4.3",
+    "nextjs-basic-auth-middleware": "^3.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-modal": "^3.16.3",
@@ -38,5 +38,5 @@
     "*.js": "prettier --write",
     "*.json": "prettier --write"
   },
-  "packageManager": "pnpm@12.11.2"
+  "packageManager": "pnpm@12.16.1"
 }
