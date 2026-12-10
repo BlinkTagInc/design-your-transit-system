@@ -8,22 +8,19 @@ Users are given a "budget" and asked to spend it on a set of investments and imp
 
 The results of the survey can be exported by an admin as a CSV file for use in comparing how different groups of transit users prioritize various improvements and investments.
 
-The system supports multiple languages, see the `data/settings.js` and `data/strategies.js` for an example of how to set up more than one language.
+The App Router serves the English survey at `/` and the Spanish survey at `/es`. A first visit to `/` uses the browser's preferred language. Switching languages keeps the current selections. Configure supported languages in `data/locales.js` and translations in `data/settings.js` and `data/strategies.js`.
 
 An example can be seen at https://design-your-transit-system.blinktag.com/
 
 ## Local setup
 
-### Install node.js and mongodb
+### Prerequisites
 
-On OS X, if you have [brew](https://brew.sh/) installed:
-
-    brew install node
-    brew install mongodb
+Use Node.js 22.22.1 or newer, the pnpm version specified in `package.json`, and a local or hosted MongoDB database.
 
 ### Install dependencies
 
-    npm install
+    pnpm install
 
 ### Create a .env file
 
@@ -34,13 +31,11 @@ Create a file in the project root called `.env`. Setup values for `MONGODB_URI` 
 
 The `BASIC_AUTH_CREDENTIALS` are used for bulk .csv export of survey responses.
 
-### Start mongodb
+### Run the app
 
-    mongod
+Start your MongoDB instance, then start the development server.
 
-### In a new tab, run the app
-
-    npm run dev
+    pnpm dev
 
 ### Open your browser and visit:
 
@@ -58,9 +53,16 @@ The username and password are defined in the `.env` file in the root of the proj
 
 A version of this survey system has been used by over 30 transportation agencies, including Long Beach Transit, Boulder Transit, BART, Santa Monica Big Blue Bus, Lincoln Transit, Chapel Hill Transit, Foothill Transit, Ohio DOT, Salt Lake City and Fort Worth Transportation Authority and The Kauaʻi Bus.
 
-## Lints
+## Development checks
 
-    npx next lint
+Run Biome to check lint rules, imports, and formatting. The pre-commit hook also checks staged JavaScript, JSX, JSON, and CSS files.
+
+    pnpm lint
+
+Apply formatting or build the production site with the corresponding command.
+
+    pnpm format
+    pnpm build
 
 ## License
 

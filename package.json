@@ -4,39 +4,39 @@
   "version": "0.7.0",
   "license": "MIT",
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "biome check .",
+    "format": "biome format --write .",
     "prepare": "husky"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
     "clsx": "^2.1.1",
     "color": "^5.0.3",
     "csv-stringify": "^6.9.0",
-    "mongoose": "^9.13.2",
-    "next": "16.5.0",
+    "mongoose": "^9.13.4",
+    "negotiator": "^1.1.0",
+    "next": "16.5.1",
     "nextjs-basic-auth-middleware": "^3.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-modal": "^3.16.3",
-    "react-sticky-el": "^2.1.1",
     "slugify": "^1.6.9",
-    "tailwindcss": "^4.3.5"
+    "styled-jsx": "^5.1.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@tailwindcss/turbopack": "^4.3.5",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
-    "prettier": "^3.10.2"
+    "lint-staged": "^17.7.0",
+    "tailwindcss": "^4.3.5"
   },
-  "prettier": {
-    "singleQuote": true,
-    "semi": false
+  "engines": {
+    "node": ">=22.22.1"
   },
   "lint-staged": {
-    "*.js": "prettier --write",
-    "*.json": "prettier --write"
+    "*.{js,jsx,json,css}": "biome check --write --no-errors-on-unmatched"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.28.0"
 }

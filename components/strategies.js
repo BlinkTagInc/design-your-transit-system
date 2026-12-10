@@ -1,19 +1,37 @@
-/* global window, fetch, alert */
-import React, { useState } from 'react'
-import { useRouter } from 'next/router'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import Modal from 'react-modal'
-import Sticky from 'react-sticky-el'
 import settings from '../data/settings.js'
 import strategies from '../data/strategies.js'
 import Dashboard from './dashboard.js'
 import Strategy from './strategy.js'
 
-Modal.setAppElement('body')
+// A locale navigation remounts the page. Keep the draft for this tab until reload.
+const emptySelection = {}
+let selectedStrategiesSnapshot = emptySelection
+const listeners = new Set()
 
-const Strategies = () => {
-  const router = useRouter()
-  const { locale } = router
+const subscribe = (listener) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
+const setSelectedStrategies = (selection) => {
+  selectedStrategiesSnapshot = selection
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
+const getTotalCost = (selectedStrategies) =>
+  strategies.reduce((cost, strategy) => {
+    if (selectedStrategies[strategy.key]) {
+      cost += strategy.cost
+    }
+
+    return cost
+  }, 0)
+
+const Strategies = ({ locale }) => {
   const getTotalBenefits = (selectedStrategies) =>
     strategies.reduce((memo, strategy) => {
       if (selectedStrategies[strategy.key]) {
@@ -26,28 +44,32 @@ const Strategies = () => {
       return memo
     }, {})
 
-  const [selectedStrategies, setSelectedStrategies] = useState({})
+  const selectedStrategies = useSyncExternalStore(
+    subscribe,
+    () => selectedStrategiesSnapshot,
+    () => emptySelection,
+  )
+
+  useEffect(() => {
+    Modal.setAppElement('#survey')
+  }, [])
   const [modalSettings, setModalSettings] = useState({
     show: false,
     buttons: null,
   })
-  const [totalCost, setTotalCost] = useState(0)
-  const [totalBenefits, setTotalBenefits] = useState(getTotalBenefits({}))
-  const [budgetIsValid, setBudgetIsValid] = useState(true)
+  const totalCost = getTotalCost(selectedStrategies)
+  const totalBenefits = getTotalBenefits(selectedStrategies)
+  const budgetIsValid = totalCost <= settings.maxCost
   const [submitting, setSubmitting] = useState(false)
 
   const toggleSelected = (strategyKey) => {
-    selectedStrategies[strategyKey] = !selectedStrategies[strategyKey]
-    const updatedTotalCost = getTotalCost(selectedStrategies)
-    const updatedTotalBenefits = getTotalBenefits(selectedStrategies)
-    const updatedBudgetIsValid = validateBudget(updatedTotalCost)
+    const nextSelected = {
+      ...selectedStrategies,
+      [strategyKey]: !selectedStrategies[strategyKey],
+    }
+    setSelectedStrategies(nextSelected)
 
-    setSelectedStrategies(selectedStrategies)
-    setTotalCost(updatedTotalCost)
-    setTotalBenefits(updatedTotalBenefits)
-    setBudgetIsValid(updatedBudgetIsValid)
-
-    if (!updatedBudgetIsValid) {
+    if (getTotalCost(nextSelected) > settings.maxCost) {
       setModalSettings({
         show: true,
         title: settings.text[locale].modalExceededTitle,
@@ -61,9 +83,6 @@ const Strategies = () => {
     event.preventDefault()
 
     setSelectedStrategies({})
-    setTotalCost(0)
-    setTotalBenefits(getTotalBenefits({}))
-    setBudgetIsValid(true)
   }
 
   const handleResponse = (response) => {
@@ -76,7 +95,7 @@ const Strategies = () => {
       })
 
       window.location.assign(
-        `${settings.postSurveyURL[locale]}?c=${response.id}`
+        `${settings.postSurveyURL[locale]}?c=${response.id}`,
       )
     } else {
       setModalSettings({
@@ -92,7 +111,6 @@ const Strategies = () => {
     setSubmitting(false)
 
     console.error(error)
-    /* eslint-disable-next-line no-alert */
     alert(error)
   }
 
@@ -170,17 +188,6 @@ const Strategies = () => {
     }
   }
 
-  const getTotalCost = (selectedStrategies) =>
-    strategies.reduce((cost, strategy) => {
-      if (selectedStrategies[strategy.key]) {
-        cost += strategy.cost
-      }
-
-      return cost
-    }, 0)
-
-  const validateBudget = (totalCost) => totalCost <= settings.maxCost
-
   let previousCategoryTitle
   const getCategoryTitle = (strategy, locale) => {
     if (strategy.text[locale].category === previousCategoryTitle) {
@@ -204,6 +211,7 @@ const Strategies = () => {
     const modalButtons = {
       close: (
         <button
+          type="button"
           className="btn btn-secondary"
           key="close"
           onClick={closeModal}
@@ -214,6 +222,7 @@ const Strategies = () => {
       ),
       goback: (
         <button
+          type="button"
           className="btn btn-secondary"
           key="goback"
           onClick={closeModal}
@@ -224,6 +233,7 @@ const Strategies = () => {
       ),
       continue: (
         <button
+          type="button"
           className="btn btn-primary"
           key="continue"
           onClick={showSubmitModal}
@@ -234,6 +244,7 @@ const Strategies = () => {
       ),
       submit: (
         <button
+          type="button"
           className="btn btn-primary"
           key="submit"
           onClick={postData}
@@ -249,21 +260,21 @@ const Strategies = () => {
 
   return (
     <div>
-      <Sticky stickyStyle={{ zIndex: '2' }}>
+      <div className="sticky top-0 z-2">
         <Dashboard
           locale={locale}
           totalCost={totalCost}
           totalBenefits={totalBenefits}
           budgetIsValid={budgetIsValid}
         />
-      </Sticky>
+      </div>
       <form onSubmit={submit}>
         {strategies.map((strategy) => (
           <div key={strategy.key}>
             {getCategoryTitle(strategy, locale)}
             <Strategy
-              strategy={strategy}
               locale={locale}
+              strategy={strategy}
               selected={Boolean(selectedStrategies[strategy.key])}
               toggleSelected={toggleSelected}
             />
@@ -278,6 +289,7 @@ const Strategies = () => {
             disabled={submitting}
           />
           <button
+            type="button"
             className="btn-bottom btn-light"
             onClick={reset}
             disabled={submitting}
@@ -299,6 +311,7 @@ const Strategies = () => {
         </h3>
         <div
           className="pt-4 pb-5 px-3"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: This localized markup comes from data/settings.js.
           dangerouslySetInnerHTML={{ __html: modalSettings.content }}
         />
 

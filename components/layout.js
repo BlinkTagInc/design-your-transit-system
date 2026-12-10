@@ -1,63 +1,16 @@
-import Head from 'next/head'
-import { useRouter } from 'next/router'
-import { Lato } from 'next/font/google'
+'use client'
 
-import settings from '../data/settings.js'
 import { colors } from '../data/theme.js'
-import Strategies from './strategies.js'
-import Header from './header.js'
 import Footer from './footer.js'
+import Header from './header.js'
+import Strategies from './strategies.js'
 
-const lato = Lato({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  display: 'swap',
-})
-
-const Layout = ({ children }) => {
-  const router = useRouter()
-  const { locale } = router
-
+const Layout = ({ locale }) => {
   return (
-    <div className={lato.className}>
-      <Head>
-        <title>{settings.text[locale].siteTitle}</title>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="initial-scale=1.0, width=device-width" />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="192x192"
-          href="/favicon-192x192.png"
-        />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="32x32"
-          href="/favicon-32x32.png"
-        />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="96x96"
-          href="/favicon-96x96.png"
-        />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="16x16"
-          href="/favicon-16x16.png"
-        />
-      </Head>
-      <div className="container main-container mx-auto">
-        <Header />
-
-        {children}
-
-        <Strategies />
-
-        <Footer />
-      </div>
+    <div id="survey" className="container main-container mx-auto">
+      <Header locale={locale} />
+      <Strategies locale={locale} />
+      <Footer locale={locale} />
 
       <style jsx global>{`
         body {

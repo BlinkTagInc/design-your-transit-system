@@ -1,6 +1,7 @@
 module.exports = {
-  i18n: {
-    locales: ['en', 'es'],
-    defaultLocale: 'en'
-  }
+  turbopack: {
+    rules: {
+      '*.css': { loaders: ['@tailwindcss/turbopack'] },
+    },
+  },
 }

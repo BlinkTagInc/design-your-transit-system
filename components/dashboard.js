@@ -1,13 +1,9 @@
-import React from 'react'
-import { useRouter } from 'next/router'
 import clsx from 'clsx'
 import settings from '../data/settings.js'
 import strategies from '../data/strategies.js'
 import { colors } from '../data/theme.js'
 
-const Dashboard = ({ totalCost, totalBenefits, budgetIsValid }) => {
-  const router = useRouter()
-  const { locale } = router
+const Dashboard = ({ locale, totalCost, totalBenefits, budgetIsValid }) => {
   const meterHeight = 50
 
   const getCostMeterHeight = () =>
@@ -78,7 +74,7 @@ const Dashboard = ({ totalCost, totalBenefits, budgetIsValid }) => {
                 className={clsx(
                   'dashboard-meter cost',
                   { 'over-budget': !budgetIsValid },
-                  getMeterHeightClass()
+                  getMeterHeightClass(),
                 )}
               >
                 <div

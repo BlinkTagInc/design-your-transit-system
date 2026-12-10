@@ -1,22 +1,17 @@
-import React from 'react'
-import { useRouter } from 'next/router'
-import Image from 'next/image'
 import clsx from 'clsx'
+import Image from 'next/image'
 import slugify from 'slugify'
 import settings from '../data/settings.js'
-import { colors, breakpoints } from '../data/theme.js'
+import { breakpoints, colors } from '../data/theme.js'
 
-const Strategy = ({ strategy, selected, toggleSelected }) => {
-  const router = useRouter()
-  const { locale } = router
-
+const Strategy = ({ locale, strategy, selected, toggleSelected }) => {
   const getCostSign = () => {
     if (settings.costStyle === 'numeric' || strategy.cost === 0) {
       return `$${strategy.cost}`
     }
 
     if (settings.costStyle === 'dollar') {
-      return new Array(strategy.cost + 1).join('$')
+      return '$'.repeat(strategy.cost)
     }
   }
 
@@ -76,7 +71,8 @@ const Strategy = ({ strategy, selected, toggleSelected }) => {
               <div className="benefit-bars-container">
                 <div className="benefit-bars">
                   {[...new Array(strategy.benefits[benefitCategory.key])].map(
-                    (empty, idx) => (
+                    (_, idx) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: Each bar represents a fixed level on the benefit scale.
                       <div className="bar" key={idx} />
                     ),
                   )}

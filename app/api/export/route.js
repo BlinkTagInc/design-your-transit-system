@@ -1,12 +1,10 @@
-import mongoose from 'mongoose'
 import { stringify } from 'csv-stringify/sync'
+import mongoose from 'mongoose'
+import strategies from '../../../data/strategies.js'
+import Survey from '../../../models/survey.js'
 
-import Survey from '../../models/survey.js'
-import strategies from '../../data/strategies.js'
-
-mongoose.connect(process.env.MONGODB_URI)
-
-const exportResponses = async (request, response) => {
+export async function GET() {
+  await mongoose.connect(process.env.MONGODB_URI)
   const surveys = await Survey.find()
 
   const fieldNames = [
@@ -30,13 +28,11 @@ const exportResponses = async (request, response) => {
     header: true,
   })
 
-  response.statusCode = 200
-  response.setHeader('Content-Type', 'text/csv')
-  response.setHeader(
-    'content-disposition',
-    'attachment; filename=responses.csv',
-  )
-  response.end(csv)
+  return new Response(csv, {
+    headers: {
+      'Content-Type': 'text/csv',
+      'Content-Disposition': 'attachment; filename=responses.csv',
+      'Cache-Control': 'private, no-store',
+    },
+  })
 }
-
-export default exportResponses
